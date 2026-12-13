@@ -2876,6 +2876,18 @@
   "settings_tab_switcher_ctrl_tab_guide": {
     "message": "Arc 式 {shortcut} 切换说明"
   },
+  "settings_tab_switcher_columns_title": {
+    "message": "每行标签页数"
+  },
+  "settings_tab_switcher_max_rows_title": {
+    "message": "最多行数"
+  },
+  "settings_tab_switcher_capacity": {
+    "message": "最多显示 {count} 个标签页"
+  },
+  "settings_tab_switcher_grid_reset": {
+    "message": "恢复默认值 {value}"
+  },
   "settings_tab_switcher_current_window_only_title": {
     "message": "只显示当前窗口的标签页"
   },

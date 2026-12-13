@@ -2876,6 +2876,18 @@
   "settings_tab_switcher_ctrl_tab_guide": {
     "message": "Arc 방식 {shortcut} 전환 안내"
   },
+  "settings_tab_switcher_columns_title": {
+    "message": "행당 탭 수"
+  },
+  "settings_tab_switcher_max_rows_title": {
+    "message": "최대 행 수"
+  },
+  "settings_tab_switcher_capacity": {
+    "message": "최대 {count}개 탭 표시"
+  },
+  "settings_tab_switcher_grid_reset": {
+    "message": "기본값 {value}(으)로 복원"
+  },
   "settings_tab_switcher_current_window_only_title": {
     "message": "현재 창의 탭만 표시"
   },

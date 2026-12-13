@@ -4,7 +4,7 @@
 // through the functions it puts on its host.
 import type { TabSwitcherViewController } from '../react/tab-switcher';
 import type { TabSwitcherTab } from '../react/tab-switcher-options';
-import { TAB_SWITCHER_COLUMNS, adjacentRowIndex } from '../../domain/tab-switcher-grid';
+import { adjacentRowIndex } from '../../domain/tab-switcher-grid';
 import * as LumnoMessaging from '../../platform/messaging';
 import { getMessage } from './card-text';
 import type { TabSwitcherHost, TabSwitcherReply } from './host';
@@ -269,8 +269,9 @@ class SwitcherSession {
     const key = event.key;
     if (key === 'Tab' || Object.prototype.hasOwnProperty.call(ARROW_OFFSETS, key)) {
       stopHandledKeyEvent(event);
-      if ((key === 'ArrowUp' || key === 'ArrowDown') && this.tabs.length > TAB_SWITCHER_COLUMNS) {
-        this.select(adjacentRowIndex(this.selectedIndex, this.tabs.length, ARROW_OFFSETS[key]));
+      const { columns } = this.context;
+      if ((key === 'ArrowUp' || key === 'ArrowDown') && this.tabs.length > columns) {
+        this.select(adjacentRowIndex(this.selectedIndex, this.tabs.length, columns, ARROW_OFFSETS[key]));
       } else {
         this.selectByOffset(key === 'Tab' ? (event.shiftKey ? -1 : 1) : ARROW_OFFSETS[key]);
       }

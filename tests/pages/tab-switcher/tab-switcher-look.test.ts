@@ -249,7 +249,7 @@ describe('Tab switcher stylesheet', () => {
       .toBe('calc(var(--x-tab-switcher-radius-card) - var(--x-tab-switcher-padding-card) - var(--x-tab-switcher-border-card))');
   });
 
-  it('lays the cards out in up to five fixed-width columns with a reserved border', async () => {
+  it('uses the configured column count with a five-column fallback and a reserved border', async () => {
     const styles = await openStyles();
     expect(get(styles.rule('.x-tab-switcher-list'), 'grid-template-columns'))
       .toBe('repeat(var(--x-tab-count, 5), var(--x-tab-switcher-card-width))');

@@ -71,7 +71,7 @@ Combine 2–10 built-in or custom search sources into one scope and run the same
 
 ### Recent tab switcher
 
-Press `Alt+Q` to see up to 20 recently used tabs in four rows of five. Use `Tab` or `Shift+Tab` to cycle through them, or the up and down arrows to move between rows.
+Press `Alt+Q` to see your recently used tabs. Under **Settings → General → Features → Tab switcher**, set the tabs per row and maximum rows from 1 to 10 each. The default is five tabs per row and up to four rows (20 tabs). Changes apply the next time you open the switcher. Use `Tab` or `Shift+Tab` to cycle through tabs and the up and down arrows to move between rows.
 
 ### AI actions for selected text
 

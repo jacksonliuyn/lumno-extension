@@ -1,5 +1,5 @@
 // The General tab's Features section: picture-in-picture, the tab switcher
-// and its window option, link preview, pinned tab recovery, and the
+// and its layout and window options, link preview, pinned tab recovery, and the
 // selection toolbar with its provider and grouping.
 import { useMemo } from 'react';
 import {
@@ -9,9 +9,12 @@ import {
   selectionQuickActionsEnabled,
   selectionQuickActionsGroupEnabled,
   selectionQuickActionsProvider,
+  tabSwitcherColumns,
   tabSwitcherCurrentWindowOnly,
-  tabSwitcherEnabled
+  tabSwitcherEnabled,
+  tabSwitcherMaxRows
 } from '../../../domain/settings';
+import { GRID_MAX, GRID_MIN } from '../../../domain/tab-switcher-grid';
 import type { Setting } from '../../../domain/settings/define';
 import * as COMMUNITY_LINKS from '../../../platform/community-links';
 import { useSetting } from '../../../shared/react/use-setting';
@@ -59,6 +62,8 @@ interface FeatureValues {
   tabSwitcherShortcut: string;
   ctrlTabLink: CtrlTabLink | null;
   currentWindowOnly: boolean;
+  columns: number;
+  maxRows: number;
   linkPreview: boolean;
   pinnedTabRecovery: boolean;
   selectionQuickActions: boolean;
@@ -131,6 +136,35 @@ function getSelectionRows(t: GetMessage, values: FeatureValues): SettingsRowMode
   ];
 }
 
+function gridSlider(t: GetMessage, setting: Setting<number>, value: number): SettingsRowModel {
+  const columns = setting === tabSwitcherColumns;
+  const name = columns ? 'columns' : 'max_rows';
+  const title = columns
+    ? t('settings_tab_switcher_columns_title', '每行标签页数')
+    : t('settings_tab_switcher_max_rows_title', '最多行数');
+  const prefix = `_x_extension_tab_switcher_${name}`;
+  return {
+    type: 'slider',
+    key: setting.key,
+    subrow: true,
+    rowId: `${prefix}_setting_row_2026_unique_`,
+    hostId: `${prefix}_control_2026_unique_`,
+    title: { text: title },
+    slider: {
+      ariaLabel: title,
+      id: `${prefix}_slider_2026_unique_`,
+      min: GRID_MIN,
+      max: GRID_MAX,
+      step: 1,
+      ticks: [{ label: String(setting.default), percent: (setting.default - GRID_MIN) * 100 / (GRID_MAX - GRID_MIN) }],
+      value,
+      defaultValue: setting.default,
+      resetAriaLabel: t('settings_tab_switcher_grid_reset', '恢复默认值 {value}').replace('{value}', String(setting.default)),
+      resetButtonId: `${prefix}_reset_2026_unique_`
+    }
+  };
+}
+
 function getFeatureRows(t: GetMessage, values: FeatureValues): SettingsRowModel[] {
   return [
     { type: 'header', key: 'header', title: t('settings_features_section_title', '功能') },
@@ -156,6 +190,9 @@ function getFeatureRows(t: GetMessage, values: FeatureValues): SettingsRowModel[
     {
       type: 'toggle',
       key: tabSwitcherEnabled.key,
+      description: values.tabSwitcher
+        ? t('settings_tab_switcher_capacity', '最多显示 {count} 个标签页').replace('{count}', String(values.columns * values.maxRows))
+        : undefined,
       title: {
         text: t('settings_tab_switcher_title', '标签切换器'),
         info: t('settings_tab_switcher_desc', '快速切换最近标签页，默认 {shortcut}，可自定义').replace('{shortcut}', values.tabSwitcherShortcut)
@@ -170,20 +207,24 @@ function getFeatureRows(t: GetMessage, values: FeatureValues): SettingsRowModel[
       key: 'tab-switcher-subrows',
       id: '_x_extension_tab_switcher_subrows_2026_unique_',
       expanded: values.tabSwitcher,
-      rows: [{
-        type: 'toggle',
-        key: tabSwitcherCurrentWindowOnly.key,
-        subrow: true,
-        title: {
-          text: t('settings_tab_switcher_current_window_only_title', '只显示当前窗口的标签页'),
-          info: t('settings_tab_switcher_current_window_only_desc', '适用于把每个空间放在独立窗口的浏览器，避免列出其他空间的标签页')
-        },
-        toggle: {
-          id: '_x_extension_tab_switcher_current_window_only_toggle_2026_unique_',
-          checked: values.currentWindowOnly,
-          ariaLabel: t('settings_tab_switcher_current_window_only_title', '只显示当前窗口的标签页')
+      rows: [
+        gridSlider(t, tabSwitcherColumns, values.columns),
+        gridSlider(t, tabSwitcherMaxRows, values.maxRows),
+        {
+          type: 'toggle',
+          key: tabSwitcherCurrentWindowOnly.key,
+          subrow: true,
+          title: {
+            text: t('settings_tab_switcher_current_window_only_title', '只显示当前窗口的标签页'),
+            info: t('settings_tab_switcher_current_window_only_desc', '适用于把每个空间放在独立窗口的浏览器，避免列出其他空间的标签页')
+          },
+          toggle: {
+            id: '_x_extension_tab_switcher_current_window_only_toggle_2026_unique_',
+            checked: values.currentWindowOnly,
+            ariaLabel: t('settings_tab_switcher_current_window_only_title', '只显示当前窗口的标签页')
+          }
         }
-      }]
+      ]
     },
     {
       type: 'toggle',
@@ -215,6 +256,8 @@ export function GeneralFeaturesSection() {
   const autoPip = useSetting(settingsStore, autoPipEnabled);
   const tabSwitcher = useSetting(settingsStore, tabSwitcherEnabled);
   const currentWindowOnly = useSetting(settingsStore, tabSwitcherCurrentWindowOnly);
+  const columns = useSetting(settingsStore, tabSwitcherColumns);
+  const maxRows = useSetting(settingsStore, tabSwitcherMaxRows);
   const linkPreview = useSetting(settingsStore, linkPreviewEnabled);
   const pinnedTabRecovery = useSetting(settingsStore, pinnedTabRecoveryEnabled);
   const selectionQuickActions = useSetting(settingsStore, selectionQuickActionsEnabled);
@@ -234,6 +277,10 @@ export function GeneralFeaturesSection() {
         saveSetting(settingsStore, target, checked);
       }
     },
+    onSlide(key, value) {
+      const setting = [tabSwitcherColumns, tabSwitcherMaxRows].find((item) => item.key === key);
+      if (setting) saveSetting(settingsStore, setting, setting.parse(value));
+    },
     onSelect(key, value) {
       if (key === selectionQuickActionsProvider.key) {
         saveSetting(settingsStore, selectionQuickActionsProvider, selectionQuickActionsProvider.parse(value));
@@ -249,6 +296,8 @@ export function GeneralFeaturesSection() {
     tabSwitcherShortcut,
     ctrlTabLink,
     currentWindowOnly,
+    columns,
+    maxRows,
     linkPreview,
     pinnedTabRecovery,
     selectionQuickActions,

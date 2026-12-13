@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { tabSwitcherCurrentWindowOnly, tabSwitcherEnabled } from '../../domain/settings/features';
+import { tabSwitcherColumns, tabSwitcherCurrentWindowOnly, tabSwitcherEnabled, tabSwitcherMaxRows } from '../../domain/settings/features';
 import { siteThemeCache } from '../../domain/settings/search';
 import type { WorkerFakeOptions, WorkerTab } from '../../../tests/fakes/worker';
 import {
@@ -115,16 +115,22 @@ async function bootSwitcher(options: SwitcherOptions = {}) {
 }
 
 describe('the tab switcher command', () => {
-  it('sends only the twenty most recent tabs in visit order', async () => {
-    const tabs = Array.from({ length: 22 }, (_, index) => ({
+  it.each([
+    { grid: { columns: 5, maxRows: 4 }, sync: {} },
+    { grid: { columns: 3, maxRows: 2 }, sync: { [tabSwitcherColumns.key]: 3, [tabSwitcherMaxRows.key]: 2 } },
+    { grid: { columns: 7, maxRows: 5 }, sync: { [tabSwitcherColumns.key]: 7, [tabSwitcherMaxRows.key]: 5 } }
+  ])('sends the most recent tabs in visit order for grid $grid', async ({ grid, sync }) => {
+    const limit = grid.columns * grid.maxRows;
+    const tabs = Array.from({ length: limit + 2 }, (_, index) => ({
       id: index + 1, windowId: 1, index, active: index === 0, url: `https://tab${index + 1}.example/`
     }));
-    const session = await bootSwitcher({ tabs });
+    const session = await bootSwitcher({ tabs, sync });
     await session.visit(tabs.map((tab) => tab.id));
     session.press();
     await vi.waitFor(() => expect(session.sent('openTabSwitcherFromCommand')).toHaveLength(1));
     const context = contextOf(session.sent('openTabSwitcherFromCommand')[0].message);
-    expect(tabsOf(context).map((tab) => tab.id)).toEqual(tabs.slice(-20).reverse().map((tab) => tab.id));
+    expect(context.grid).toEqual(grid);
+    expect(tabsOf(context).map((tab) => tab.id)).toEqual(tabs.slice(-limit).reverse().map((tab) => tab.id));
   });
 
   it('opens the recent tabs on the active page through its runtime, armed to commit on release', async () => {

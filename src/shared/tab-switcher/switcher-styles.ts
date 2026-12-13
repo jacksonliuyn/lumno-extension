@@ -1,5 +1,5 @@
 // The switcher's stylesheet, inside its shadow root.
-import { TAB_SWITCHER_COLUMNS } from '../../domain/tab-switcher-grid';
+import { DEFAULT_COLUMNS } from '../../domain/tab-switcher-grid';
 
 const PANEL_ID = '_x_extension_tab_switcher_panel_2026_unique_';
 
@@ -16,7 +16,7 @@ const SWITCHER_STYLES = `
     #${PANEL_ID} {
       all: unset;
       --x-tab-switcher-accent: #2563eb;
-      --x-tab-switcher-card-width: clamp(136px, calc((100vw - 68px) / ${TAB_SWITCHER_COLUMNS}), 204px);
+      --x-tab-switcher-card-width: min(204px, calc((100vw - 38px) / var(--x-tab-count, ${DEFAULT_COLUMNS}) - var(--x-tab-switcher-gap)));
       --x-tab-switcher-gap: 6px;
       --x-tab-switcher-padding-panel: 6px;
       --x-tab-switcher-padding-card: 4px;
@@ -69,7 +69,7 @@ const SWITCHER_STYLES = `
     }
     .x-tab-switcher-list {
       display: grid;
-      grid-template-columns: repeat(var(--x-tab-count, ${TAB_SWITCHER_COLUMNS}), var(--x-tab-switcher-card-width));
+      grid-template-columns: repeat(var(--x-tab-count, ${DEFAULT_COLUMNS}), var(--x-tab-switcher-card-width));
       gap: var(--x-tab-switcher-gap);
       width: max-content;
       max-width: 100%;
@@ -283,7 +283,7 @@ const SWITCHER_STYLES = `
     }
     @media (max-width: 860px) {
       #${PANEL_ID} {
-        --x-tab-switcher-card-width: calc((100vw - 32px) / ${TAB_SWITCHER_COLUMNS});
+        --x-tab-switcher-card-width: min(204px, calc((100vw - 17px) / var(--x-tab-count, ${DEFAULT_COLUMNS}) - var(--x-tab-switcher-gap)));
         --x-tab-switcher-gap: 3px;
         --x-tab-switcher-padding-panel: 4px;
         --x-tab-switcher-padding-card: 3px;

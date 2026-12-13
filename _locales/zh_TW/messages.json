@@ -2876,6 +2876,18 @@
   "settings_tab_switcher_ctrl_tab_guide": {
     "message": "Arc 式 {shortcut} 切換說明"
   },
+  "settings_tab_switcher_columns_title": {
+    "message": "每列分頁數"
+  },
+  "settings_tab_switcher_max_rows_title": {
+    "message": "最多列數"
+  },
+  "settings_tab_switcher_capacity": {
+    "message": "最多顯示 {count} 個分頁"
+  },
+  "settings_tab_switcher_grid_reset": {
+    "message": "還原預設值 {value}"
+  },
   "settings_tab_switcher_current_window_only_title": {
     "message": "只顯示目前視窗的分頁"
   },

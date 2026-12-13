@@ -10,8 +10,10 @@ import {
   selectionQuickActionsEnabled,
   selectionQuickActionsGroupEnabled,
   selectionQuickActionsProvider,
+  tabSwitcherColumns,
   tabSwitcherCurrentWindowOnly,
   tabSwitcherEnabled,
+  tabSwitcherMaxRows,
   updateNoticeEnabled
 } from '../../../domain/settings';
 import type { Setting } from '../../../domain/settings/define';
@@ -37,6 +39,8 @@ export const GENERAL_TAB_SETTINGS: readonly Setting<unknown>[] = [
   autoPipEnabled,
   tabSwitcherEnabled,
   tabSwitcherCurrentWindowOnly,
+  tabSwitcherColumns,
+  tabSwitcherMaxRows,
   linkPreviewEnabled,
   pinnedTabRecoveryEnabled,
   selectionQuickActionsEnabled,

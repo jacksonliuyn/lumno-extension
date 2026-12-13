@@ -51,6 +51,21 @@ describe('Tab switcher opening', () => {
 });
 
 describe('Tab switcher keys', () => {
+  it.each([[1, 1], [3, 2], [7, 5], [10, 10]])('renders %i columns and at most %i rows', async (columns, maxRows) => {
+    const page = await bootTabSwitcherPage();
+    const limit = columns * maxRows;
+    openDefault(page, { tabs: switcherTabs(limit + 2), grid: { columns, maxRows } });
+    expect(page.cards()).toHaveLength(limit);
+    expect(page.panel()?.style.getPropertyValue('--x-tab-count')).toBe(String(columns));
+    page.press('ArrowDown');
+    expect(page.selectedIndex()).toBe(columns % limit);
+    page.press('ArrowUp');
+    page.press('Tab', { shiftKey: true });
+    expect(page.selectedIndex()).toBe(limit - 1);
+    page.press('Enter');
+    expect(page.lastSwitch()).toEqual(switchTo(limit));
+  });
+
   it('cycles across rows with Ctrl+Tab and wraps at the twentieth tab in both directions', async () => {
     const page = await bootTabSwitcherPage();
     openDefault(page, { tabs: switcherTabs(22), shortcut: 'Ctrl+Tab', selectedIndex: 4 });

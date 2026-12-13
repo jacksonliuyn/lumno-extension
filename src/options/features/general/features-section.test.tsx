@@ -33,7 +33,31 @@ describe('Options General features section', () => {
     expect(toggle(host, GROUP_TOGGLE).checked).toBe(false);
   });
 
-  it('opens the tab switcher\'s window option only while the switcher is on', async () => {
+  it('saves both grid dimensions, shows their product and resets them independently', async () => {
+    const { host, writes, settings } = setUp();
+    const columns = toggle(host, '_x_extension_tab_switcher_columns_slider_2026_unique_');
+    const rows = toggle(host, '_x_extension_tab_switcher_max_rows_slider_2026_unique_');
+    expect([columns.value, rows.value]).toEqual(['5', '4']);
+    expect(host.textContent).toContain('最多显示 20 个标签页');
+    for (const [input, next] of [[columns, '7'], [rows, '5']] as const) {
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, next);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await settings.settle();
+    }
+    expect(writes).toEqual([{ [Settings.tabSwitcherColumns.key]: 7 }, { [Settings.tabSwitcherMaxRows.key]: 5 }]);
+    expect(host.textContent).toContain('最多显示 35 个标签页');
+    act(() => getTag(host, '#_x_extension_tab_switcher_columns_reset_2026_unique_', 'button').click());
+    await settings.settle();
+    expect([columns.value, rows.value]).toEqual(['5', '5']);
+    act(() => getTag(host, '#_x_extension_tab_switcher_max_rows_reset_2026_unique_', 'button').click());
+    await settings.settle();
+    expect([columns.value, rows.value]).toEqual(['5', '4']);
+    expect(host.textContent).toContain('最多显示 20 个标签页');
+  });
+
+  it('opens the tab switcher\'s layout and window options only while the switcher is on', async () => {
     const { host, writes, store, settings } = setUp();
     const subrows = getElement(host, '#_x_extension_tab_switcher_subrows_2026_unique_');
     expect(subrows.dataset.expanded).toBe('true');

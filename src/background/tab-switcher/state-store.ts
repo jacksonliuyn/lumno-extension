@@ -1,8 +1,8 @@
 // The recent-tab stack and its thumbnails: kept in the worker, restored on
 // wake and saved after a short debounce.
 import { getTabSwitcherHeadSignature, getThumbnailPersistSignature, readTabSwitcherThumbnailStatus } from '../../domain/tab-switcher-model';
-import { TAB_SWITCHER_LIMIT } from '../../domain/tab-switcher-grid';
-import { tabSwitcherThumbnail, tabSwitcherThumbnails } from '../../domain/settings/features';
+import { DEFAULT_COLUMNS, DEFAULT_MAX_ROWS, GRID_MAX, type TabSwitcherGrid } from '../../domain/tab-switcher-grid';
+import { tabSwitcherColumns, tabSwitcherMaxRows, tabSwitcherThumbnail, tabSwitcherThumbnails } from '../../domain/settings/features';
 import { getResolvedTabUrl, isBrowserInternalUrl } from '../browser-urls-service';
 import { warnBackgroundFailure, workerSettings } from '../worker-context';
 import { isFirefoxPrivilegedPageUrl } from './appearance';
@@ -48,9 +48,17 @@ let tabSwitcherStatePersistTimer: ReturnType<typeof setTimeout> | null = null;
 
 let tabSwitcherStateDirtyBeforeLoad = false;
 
+function getSwitcherGrid(): TabSwitcherGrid {
+  return { columns: workerSettings.get(tabSwitcherColumns), maxRows: workerSettings.get(tabSwitcherMaxRows) };
+}
+
 const recentTabTracker = RecentTabTracker.createRecentTabTracker({
-  limit: TAB_SWITCHER_LIMIT,
-  thumbnailLimit: TAB_SWITCHER_LIMIT,
+  limit: DEFAULT_COLUMNS * DEFAULT_MAX_ROWS,
+  stackLimit: GRID_MAX * GRID_MAX,
+  get thumbnailLimit() {
+    const grid = getSwitcherGrid();
+    return grid.columns * grid.maxRows;
+  },
   thumbnailTtlMs: TAB_SWITCHER_THUMBNAIL_TTL_MS,
   shouldIncludeTab: shouldTrackSwitcherTab
 });
@@ -265,6 +273,7 @@ function persistTabSwitcherStateNow(): Promise<boolean> {
 export {
   ensureTabSwitcherStateLoaded,
   flushPendingTabSwitcherState,
+  getSwitcherGrid,
   getSwitcherThumbnailStateForPayload,
   markSwitcherThumbnailStatus,
   persistTabSwitcherStateNow,

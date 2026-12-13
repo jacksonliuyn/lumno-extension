@@ -13,8 +13,10 @@ import {
   selectionQuickActionsGroupEnabled,
   selectionQuickActionsProvider,
   tabSwitchStats,
+  tabSwitcherColumns,
   tabSwitcherCurrentWindowOnly,
   tabSwitcherEnabled,
+  tabSwitcherMaxRows,
   tabSwitcherThumbnails
 } from '../domain/settings/features';
 import { language } from '../domain/settings/locale';
@@ -53,6 +55,8 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   graphicsProbe,
   tabSwitcherEnabled,
   tabSwitcherCurrentWindowOnly,
+  tabSwitcherColumns,
+  tabSwitcherMaxRows,
   tabSwitcherThumbnails,
   tabSwitchStats,
   pinnedTabRecoveryEnabled,

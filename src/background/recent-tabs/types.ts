@@ -68,6 +68,7 @@ interface TrackerState {
 
 interface RecentTabTrackerOptions {
   limit?: number;
+  stackLimit?: number;
   thumbnailLimit?: number;
   thumbnailTtlMs?: number;
   shouldIncludeTab?: (tab: TrackableTab) => boolean;

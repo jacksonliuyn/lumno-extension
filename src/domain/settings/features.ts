@@ -3,6 +3,7 @@
 // the selection toolbar, and the update and engagement notices.
 import { defineSetting, defineSettingFamily } from './define';
 import type { PipKind, PipOwner } from '../messages';
+import { columnsSchema, maxRowsSchema } from '../tab-switcher-grid';
 import { custom, flag, isOneOf, isRecord, opaque } from './schema';
 
 type SelectionQuickActionsProvider =
@@ -114,6 +115,20 @@ const tabSwitcherCurrentWindowOnly = defineSetting({
   area: 'preferences',
   sync: 'browser',
   schema: flag(false)
+});
+
+const tabSwitcherColumns = defineSetting({
+  key: '_x_extension_tab_switcher_columns_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: columnsSchema
+});
+
+const tabSwitcherMaxRows = defineSetting({
+  key: '_x_extension_tab_switcher_max_rows_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: maxRowsSchema
 });
 
 // The switcher's tab thumbnails, and how often each tab was switched to.
@@ -291,8 +306,10 @@ export {
   selectionQuickActionsGroupEnabled,
   selectionQuickActionsProvider,
   tabSwitchStats,
+  tabSwitcherColumns,
   tabSwitcherCurrentWindowOnly,
   tabSwitcherEnabled,
+  tabSwitcherMaxRows,
   tabSwitcherThumbnail,
   tabSwitcherThumbnails,
   updateNoticeDisplayCount,

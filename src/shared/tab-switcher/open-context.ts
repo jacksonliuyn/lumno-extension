@@ -1,13 +1,14 @@
 // What the worker or the page sends the switcher, read as untrusted: the
 // context it opens with, the thumbnails captured after it opened, and the
 // offsets that move its selection.
-import { TAB_SWITCHER_LIMIT } from '../../domain/tab-switcher-grid';
+import { columnsSchema, maxRowsSchema } from '../../domain/tab-switcher-grid';
 import type { TabSwitcherThumbnailUpdate } from '../react/tab-switcher';
 import type { TabSwitcherTab } from '../react/tab-switcher-options';
 
 // The context the worker opens the switcher with, as read from its message.
 interface OpenContext {
   tabs: TabSwitcherTab[];
+  columns: number;
   selectedIndex: unknown;
   // The page's zoom, which the switcher undoes to keep its size.
   tabZoomFactor: unknown;
@@ -48,11 +49,15 @@ function readTab(value: unknown): TabSwitcherTab | null {
 // Only tabs with an id take a place in the grid.
 function readOpenContext(value: unknown): OpenContext {
   const context = isRecord(value) ? value : {};
+  const grid = isRecord(context.grid) ? context.grid : {};
+  const columns = columnsSchema.parse(grid.columns);
+  const limit = columns * maxRowsSchema.parse(grid.maxRows);
   const tabs = Array.isArray(context.tabs)
-    ? context.tabs.map(readTab).filter((tab): tab is TabSwitcherTab => tab !== null).slice(0, TAB_SWITCHER_LIMIT)
+    ? context.tabs.map(readTab).filter((tab): tab is TabSwitcherTab => tab !== null).slice(0, limit)
     : [];
   return {
     tabs,
+    columns,
     selectedIndex: context.selectedIndex,
     tabZoomFactor: context.tabZoomFactor,
     advanceOnExisting: context.advanceOnExisting === true,

@@ -2876,6 +2876,18 @@
   "settings_tab_switcher_ctrl_tab_guide": {
     "message": "Arc 風 {shortcut} 切り替えの説明"
   },
+  "settings_tab_switcher_columns_title": {
+    "message": "1 行あたりのタブ数"
+  },
+  "settings_tab_switcher_max_rows_title": {
+    "message": "最大行数"
+  },
+  "settings_tab_switcher_capacity": {
+    "message": "最大 {count} 件のタブを表示"
+  },
+  "settings_tab_switcher_grid_reset": {
+    "message": "既定値の {value} に戻す"
+  },
   "settings_tab_switcher_current_window_only_title": {
     "message": "現在のウィンドウのタブのみ表示"
   },

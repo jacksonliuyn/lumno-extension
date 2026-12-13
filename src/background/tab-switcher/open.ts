@@ -26,7 +26,7 @@ import {
   prepareShortcutKeyObserver,
   recordTabSwitcherShortcutDebug
 } from './shortcut-release';
-import { ensureTabSwitcherStateLoaded, getSwitcherThumbnailStateForPayload, recentTabTracker, recordRecentSwitcherTab, shouldTrackSwitcherTab } from './state-store';
+import { ensureTabSwitcherStateLoaded, getSwitcherGrid, getSwitcherThumbnailStateForPayload, recentTabTracker, recordRecentSwitcherTab, shouldTrackSwitcherTab } from './state-store';
 import { getErrorMessage } from './types';
 import type { SwitchResult, SwitcherTab } from './types';
 import { loadFaviconEnhancedFetchEnabled, loadFaviconRequestBlacklistItems } from '../favicon/request-policy';
@@ -61,7 +61,8 @@ function normalizeSwitcherTabForPayload(tab: SwitcherTab | null | undefined, cur
 function getRecentTabsForSwitcher(
   tabList: readonly chrome.tabs.Tab[],
   currentTabId: number | undefined,
-  windowId: number | undefined
+  windowId: number | undefined,
+  limit: number
 ): TabSwitcherItem[] {
   const normalizedTabs = (Array.isArray(tabList) ? tabList : [])
     .filter((tab) => !workerSettings.get(tabSwitcherCurrentWindowOnly) || (tab && tab.windowId === windowId))
@@ -71,7 +72,7 @@ function getRecentTabsForSwitcher(
     }))
     .filter(shouldTrackSwitcherTab);
   return recentTabTracker
-    .getRecentTabs(normalizedTabs)
+    .getRecentTabs(normalizedTabs, { limit })
     .map((tab) => normalizeSwitcherTabForPayload(tab, currentTabId))
     .filter((item): item is TabSwitcherItem => item !== null);
 }
@@ -308,7 +309,8 @@ function findSwitcherHostTab(
 
 function showTabSwitcher(command: SwitcherCommand, run: SwitcherOpenRun, context: SwitcherOpenContext): void {
   const { tabList, activeTab, shortcut } = context;
-  const items = getRecentTabsForSwitcher(tabList, activeTab.id, activeTab.windowId);
+  const grid = getSwitcherGrid();
+  const items = getRecentTabsForSwitcher(tabList, activeTab.id, activeTab.windowId, grid.columns * grid.maxRows);
   markSwitcherThumbnailPriorityForItems(items, tabList, 'command-payload');
   if (!items.length) {
     run.finish();
@@ -322,6 +324,7 @@ function showTabSwitcher(command: SwitcherCommand, run: SwitcherOpenRun, context
   }
   run.hostTabId = hostTab.id;
   const inject = (): void => injectTabSwitcherOnTab(hostTab, items, {
+    grid,
     currentTabId: typeof activeTab.id === 'number' ? activeTab.id : command.tabId,
     selectedIndex: getDefaultSwitcherSelectedIndex(items, activeTab.id, command.offset),
     shortcut,

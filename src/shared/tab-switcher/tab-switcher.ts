@@ -74,6 +74,7 @@ function toggleTabSwitcher(rawContext: unknown): TabSwitcherReply {
     root: shadow,
     panelId: PANEL_ID,
     tabs: context.tabs,
+    columns: context.columns,
     selectedIndex,
     ariaLabel: getMessage('tab_switcher_title', 'Recent tabs'),
     closeButtonPlacement: getCloseButtonPlacement(),

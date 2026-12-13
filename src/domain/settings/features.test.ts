@@ -4,12 +4,19 @@ import {
   selectionQuickActionsEnabled,
   selectionQuickActionsGroupEnabled,
   selectionQuickActionsProvider,
+  tabSwitcherColumns,
   tabSwitcherEnabled,
+  tabSwitcherMaxRows,
   updateNoticeEnabled
 } from './features';
 import * as settings from './index';
 
 describe('feature settings', () => {
+  it('defaults the switcher to five by four and bounds each dimension independently', () => {
+    expect([undefined, null, '', 'invalid', 0, 3.6, 15].map(tabSwitcherColumns.parse)).toEqual([5, 5, 5, 5, 1, 4, 10]);
+    expect([undefined, null, '', 'invalid', -1, '6', 100].map(tabSwitcherMaxRows.parse)).toEqual([4, 4, 4, 4, 1, 6, 10]);
+  });
+
   it('reads an unrecognised graphics probe answer as unknown, checked at no time', () => {
     expect(normalizeGraphicsProbe({ rendering: 'gpu', checkedAt: -1 })).toEqual({ rendering: 'unknown', checkedAt: 0 });
   });

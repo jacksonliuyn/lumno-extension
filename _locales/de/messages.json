@@ -2876,6 +2876,18 @@
   "settings_tab_switcher_ctrl_tab_guide": {
     "message": "Anleitung: {shortcut} wie in Arc"
   },
+  "settings_tab_switcher_columns_title": {
+    "message": "Tabs pro Zeile"
+  },
+  "settings_tab_switcher_max_rows_title": {
+    "message": "Maximale Zeilenzahl"
+  },
+  "settings_tab_switcher_capacity": {
+    "message": "Tab-Limit: {count}"
+  },
+  "settings_tab_switcher_grid_reset": {
+    "message": "Auf {value} zurücksetzen"
+  },
   "settings_tab_switcher_current_window_only_title": {
     "message": "Nur Tabs im aktuellen Fenster anzeigen"
   },

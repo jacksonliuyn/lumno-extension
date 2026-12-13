@@ -2876,6 +2876,18 @@
   "settings_tab_switcher_ctrl_tab_guide": {
     "message": "Guide : {shortcut} comme dans Arc"
   },
+  "settings_tab_switcher_columns_title": {
+    "message": "Onglets par ligne"
+  },
+  "settings_tab_switcher_max_rows_title": {
+    "message": "Nombre maximal de lignes"
+  },
+  "settings_tab_switcher_capacity": {
+    "message": "Limite d’onglets : {count}"
+  },
+  "settings_tab_switcher_grid_reset": {
+    "message": "Rétablir la valeur {value}"
+  },
   "settings_tab_switcher_current_window_only_title": {
     "message": "Afficher uniquement les onglets de la fenêtre actuelle"
   },

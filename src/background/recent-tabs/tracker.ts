@@ -9,8 +9,7 @@ import type { RecentTabTracker, RecentTabTrackerOptions, TabSnapshot, ThumbnailE
 function createRecentTabTracker(options?: RecentTabTrackerOptions | null): Readonly<RecentTabTracker> {
   const settings = options && typeof options === 'object' ? options : {};
   const limit = toPositiveInteger(settings.limit, DEFAULT_LIMIT);
-  const stackLimit = Math.max(limit, limit * STACK_BUFFER_MULTIPLIER);
-  const thumbnailLimit = toPositiveInteger(settings.thumbnailLimit, DEFAULT_THUMBNAIL_LIMIT);
+  const stackLimit = Math.max(limit, toPositiveInteger(settings.stackLimit, limit * STACK_BUFFER_MULTIPLIER));
   const thumbnailTtlMs = Math.max(0, Number(settings.thumbnailTtlMs) || DEFAULT_THUMBNAIL_TTL_MS);
   const shouldIncludeTab = typeof settings.shouldIncludeTab === 'function'
     ? settings.shouldIncludeTab
@@ -21,7 +20,10 @@ function createRecentTabTracker(options?: RecentTabTrackerOptions | null): Reado
     settings,
     limit,
     stackLimit,
-    thumbnailLimit,
+    // A running worker can change the grid size without losing its visit order.
+    get thumbnailLimit() {
+      return toPositiveInteger(settings.thumbnailLimit, DEFAULT_THUMBNAIL_LIMIT);
+    },
     thumbnailTtlMs,
     shouldIncludeTab,
     recentStack,

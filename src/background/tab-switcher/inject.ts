@@ -34,6 +34,7 @@ function buildSwitcherContext(
 ): TabSwitcherContext {
   return {
     tabs: items,
+    grid: context.grid,
     currentTabId: typeof context.currentTabId === 'number' ? context.currentTabId : hostTabId,
     selectedIndex: typeof context.selectedIndex === 'number' ? context.selectedIndex : 0,
     tabZoomFactor,

@@ -1,5 +1,6 @@
 // The tab switcher view's options, and each one's default.
 import { createHoverSelection } from '../tab-switcher/hover-selection';
+import { columnsSchema } from '../../domain/tab-switcher-grid';
 import type { HoverSelection } from '../tab-switcher/hover-selection';
 
 export type TabSwitcherCloseButtonPlacement = 'left' | 'right';
@@ -21,6 +22,7 @@ export interface TabSwitcherViewOptions {
   root?: Element | ShadowRoot | null;
   panelId?: string;
   tabs?: TabSwitcherTab[];
+  columns?: number;
   selectedIndex?: number;
   ariaLabel?: string;
   closeButtonPlacement?: TabSwitcherCloseButtonPlacement;
@@ -39,6 +41,7 @@ export interface TabSwitcherViewOptions {
 
 export interface NormalizedOptions {
   document: Document;
+  columns: number;
   root: Element | ShadowRoot;
   panelId: string;
   ariaLabel: string;
@@ -69,6 +72,7 @@ export function normalizeOptions(
   const onSelect = raw.onSelect || (() => {});
   return {
     document: documentRef,
+    columns: columnsSchema.parse(raw.columns),
     root: raw.root,
     panelId:
       raw.panelId ||

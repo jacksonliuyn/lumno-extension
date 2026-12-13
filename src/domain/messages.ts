@@ -7,6 +7,7 @@
 // relies on, since the sender may be an older worker or a page that went
 // away before answering.
 import type { KeyDescriptor } from './shortcut-key-matcher';
+import type { TabSwitcherGrid } from './tab-switcher-grid';
 import type { SearchSourceType, SiteSearchProvider, SuggestionLike } from './search/types';
 import type { ThemeColorConfidence, ThemeRgb } from './favicon/types';
 import type { HelpSearchResult } from './search/help-center/types';
@@ -399,6 +400,7 @@ interface TabSwitcherItem {
 // What the tab switcher opens with.
 interface TabSwitcherContext {
   tabs: TabSwitcherItem[];
+  grid: TabSwitcherGrid;
   currentTabId: number;
   selectedIndex: number;
   // The page's zoom, which the switcher undoes to keep its size.

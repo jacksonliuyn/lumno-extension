@@ -2876,6 +2876,18 @@
   "settings_tab_switcher_ctrl_tab_guide": {
     "message": "Справка: {shortcut} как в Arc"
   },
+  "settings_tab_switcher_columns_title": {
+    "message": "Вкладок в строке"
+  },
+  "settings_tab_switcher_max_rows_title": {
+    "message": "Максимум строк"
+  },
+  "settings_tab_switcher_capacity": {
+    "message": "Лимит вкладок: {count}"
+  },
+  "settings_tab_switcher_grid_reset": {
+    "message": "Восстановить значение {value}"
+  },
   "settings_tab_switcher_current_window_only_title": {
     "message": "Показывать только вкладки текущего окна"
   },

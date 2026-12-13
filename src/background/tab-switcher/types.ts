@@ -1,4 +1,5 @@
 import type { SwitcherFields } from '../recent-tabs/types';
+import type { TabSwitcherGrid } from '../../domain/tab-switcher-grid';
 // What the recent-tab switcher's background modules share: the tab shape
 // they read, the host element's id and a few helpers.
 
@@ -57,6 +58,7 @@ interface SwitcherOpening {
 }
 
 interface InjectContext {
+  grid: TabSwitcherGrid;
   currentTabId: number;
   selectedIndex: number;
   shortcut: string;

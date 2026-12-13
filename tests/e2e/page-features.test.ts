@@ -30,6 +30,14 @@ async function shiftClickLink(page: Session): Promise<void> {
   await page.keyUp('Shift');
 }
 
+async function measureGrid(page: Session, count: number) {
+  const boxes = await page.waitForShadow(TAB_SWITCHER_HOST_ID, '.x-tab-switcher-card', function () {
+    const { top, bottom, left, right } = this.getBoundingClientRect();
+    return { top, bottom, left, right };
+  }, (cards) => cards.length === count);
+  return boxes.map(readNumbers);
+}
+
 describe('features on web pages', () => {
   flow('the tab switcher fits four rows of five cards in a short window', async ({ browser, fixtures }) => {
     const page = await browser.openPage(fixtures.url('/page.html'));
@@ -41,14 +49,38 @@ describe('features on web pages', () => {
       chrome.tabs.create({ active: false, url: ${JSON.stringify(url)} + '?tab=' + i }))).then(() => true)`);
     await focusTab(browser, page);
     await dispatchCommand(browser, 'show-tab-switcher');
-    const boxes = await page.waitForShadow(TAB_SWITCHER_HOST_ID, '.x-tab-switcher-card', function () {
-      const { top, bottom, left, right } = this.getBoundingClientRect();
-      return { top, bottom, left, right };
-    }, (cards) => cards.length === 20);
-    const cards = boxes.map(readNumbers);
+    const cards = await measureGrid(page, 20);
     expect(new Set(cards.map((card) => card.left)).size).toBe(5);
     expect(new Set(cards.map((card) => card.top)).size).toBe(4);
     expect(cards.every((card) => card.top >= 0 && card.bottom <= 450 && card.left >= 0 && card.right <= 1200)).toBe(true);
+  });
+
+  flow('the tab switcher picks up the saved grid on the next open', async ({ browser, fixtures }) => {
+    const page = await browser.openPage(fixtures.url('/page.html'));
+    const optionsUrl = browser.extensionUrl('src/options/options.html#general');
+    const options = await browser.openPage(optionsUrl);
+    await focusTab(browser, options);
+    const columns = 'document.getElementById("_x_extension_tab_switcher_columns_slider_2026_unique_")';
+    const rows = 'document.getElementById("_x_extension_tab_switcher_max_rows_slider_2026_unique_")';
+    await options.waitFor(`${columns}?.value === '5' && ${rows}?.value === '4'`);
+    for (const slider of [columns, rows]) {
+      await options.evaluate(`${slider}.focus()`);
+      await options.press('ArrowDown');
+      await options.press('ArrowDown');
+    }
+    const keys = JSON.stringify([SETTINGS.tabSwitcherColumns.key, SETTINGS.tabSwitcherMaxRows.key]);
+    await browser.worker.waitFor(`Promise.all([chrome.storage.sync.get(${keys}), chrome.storage.local.get(${keys})])
+      .then(areas => areas.some(area => area[${keys}[0]] === 3 && area[${keys}[1]] === 2))`);
+    await options.evaluate('location.reload()');
+    await options.waitFor(`${columns}?.value === '3' && ${rows}?.value === '2'`);
+    const url = fixtures.url('/fixture.html');
+    await browser.worker.evaluate(`Promise.all(Array.from({ length: 8 }, (_, i) =>
+      chrome.tabs.create({ active: false, url: ${JSON.stringify(url)} + '?tab=' + i }))).then(() => true)`);
+    await focusTab(browser, page);
+    await dispatchCommand(browser, 'show-tab-switcher');
+    const cards = await measureGrid(page, 6);
+    expect(new Set(cards.map((card) => card.left)).size).toBe(3);
+    expect(new Set(cards.map((card) => card.top)).size).toBe(2);
   });
 
   flow('the tab switcher lists the open tabs and switches to the previously used one on Enter', async ({ browser, fixtures }) => {
