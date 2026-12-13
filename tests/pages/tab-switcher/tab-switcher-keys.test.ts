@@ -12,11 +12,12 @@ const openDefault = (page: TabSwitcherPage, extra: Record<string, unknown> = {})
 const switchTo = (tabId: number) => ({ action: 'switchToTab', tabId, windowId: 1 });
 
 describe('Tab switcher opening', () => {
-  it('opens on the root element with at most five cards, visible on its first paint', async () => {
+  it('opens on the root element with at most four rows of five cards, visible on its first paint', async () => {
     const page = await bootTabSwitcherPage();
-    expect(page.open({ tabs: switcherTabs(8), selectedIndex: 1 })).toEqual({ ok: true });
+    expect(page.open({ tabs: switcherTabs(21), selectedIndex: 1 })).toEqual({ ok: true });
     expect(page.host()?.parentNode).toBe(document.documentElement);
-    expect(page.cards()).toHaveLength(5);
+    expect(page.cards()).toHaveLength(20);
+    expect(page.panel()?.style.getPropertyValue('--x-tab-count')).toBe('5');
     expect(page.selectedIndex()).toBe(1);
     expect(page.panel()?.getAttribute('data-visible')).toBe('true');
     const shadow = required(page.shadow(), 'the switcher shadow root');
@@ -50,6 +51,36 @@ describe('Tab switcher opening', () => {
 });
 
 describe('Tab switcher keys', () => {
+  it('cycles across rows with Ctrl+Tab and wraps at the twentieth tab in both directions', async () => {
+    const page = await bootTabSwitcherPage();
+    openDefault(page, { tabs: switcherTabs(22), shortcut: 'Ctrl+Tab', selectedIndex: 4 });
+    const tab = (shiftKey = false) => page.press('Tab', { code: 'Tab', ctrlKey: true, shiftKey });
+    tab();
+    expect(page.selectedIndex()).toBe(5);
+    for (let step = 0; step < 15; step += 1) tab();
+    expect(page.selectedIndex()).toBe(0);
+    tab(true);
+    expect(page.selectedIndex()).toBe(19);
+    page.release('Control', { code: 'ControlLeft' });
+    await settle();
+    expect(page.lastSwitch()).toEqual(switchTo(20));
+  });
+
+  it('moves vertically by row and lands on the last card of a short row', async () => {
+    const page = await bootTabSwitcherPage();
+    openDefault(page, { tabs: switcherTabs(12), selectedIndex: 3 });
+    page.press('ArrowDown');
+    expect(page.selectedIndex()).toBe(8);
+    page.press('ArrowDown');
+    expect(page.selectedIndex()).toBe(11);
+    page.press('ArrowDown');
+    expect(page.selectedIndex()).toBe(1);
+    page.press('ArrowUp');
+    expect(page.selectedIndex()).toBe(11);
+    page.press('ArrowUp');
+    expect(page.selectedIndex()).toBe(6);
+  });
+
   it('cycles with Tab and the arrows, wrapping, and keeps handled keys from the page', async () => {
     const page = await bootTabSwitcherPage();
     openDefault(page);

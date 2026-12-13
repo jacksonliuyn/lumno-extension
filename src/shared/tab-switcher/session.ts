@@ -4,6 +4,7 @@
 // through the functions it puts on its host.
 import type { TabSwitcherViewController } from '../react/tab-switcher';
 import type { TabSwitcherTab } from '../react/tab-switcher-options';
+import { TAB_SWITCHER_COLUMNS, adjacentRowIndex } from '../../domain/tab-switcher-grid';
 import * as LumnoMessaging from '../../platform/messaging';
 import { getMessage } from './card-text';
 import type { TabSwitcherHost, TabSwitcherReply } from './host';
@@ -82,13 +83,13 @@ class SwitcherSession {
   // viewport.
   open(): void {
     const host = this.host;
-    this.placePanel();
     this.theme.start();
     host._lumnoTabSwitcherAdvance = (offset?: unknown): boolean => this.advanceFromShortcut(normalizeAdvanceOffset(offset));
     host._lumnoTabSwitcherCommitFromShortcutRelease = (): boolean => this.clickSelectedCard();
     host._lumnoTabSwitcherUpdateThumbnail = (update: unknown): TabSwitcherReply => this.updateThumbnail(update);
     getSwitcherMountParent(document).appendChild(host);
     showSwitcherHostInTopLayer(host);
+    this.placePanel();
     host._lumnoTabSwitcherCleanup = () => this.cleanup();
     window.addEventListener('keydown', this.handleKeydown, true);
     window.addEventListener('keyup', this.handleKeyup, true);
@@ -231,6 +232,7 @@ class SwitcherSession {
     this.selectedIndex = Math.min(this.selectedIndex, tabs.length - 1);
     view.removeTab(tabId);
     this.renderSelection();
+    this.placePanel();
     this.toast.show(getMessage('tab_switcher_tab_closed', 'Tab closed'), false);
   }
 
@@ -267,7 +269,11 @@ class SwitcherSession {
     const key = event.key;
     if (key === 'Tab' || Object.prototype.hasOwnProperty.call(ARROW_OFFSETS, key)) {
       stopHandledKeyEvent(event);
-      this.selectByOffset(key === 'Tab' ? (event.shiftKey ? -1 : 1) : ARROW_OFFSETS[key]);
+      if ((key === 'ArrowUp' || key === 'ArrowDown') && this.tabs.length > TAB_SWITCHER_COLUMNS) {
+        this.select(adjacentRowIndex(this.selectedIndex, this.tabs.length, ARROW_OFFSETS[key]));
+      } else {
+        this.selectByOffset(key === 'Tab' ? (event.shiftKey ? -1 : 1) : ARROW_OFFSETS[key]);
+      }
     } else if (key === 'Enter') {
       stopHandledKeyEvent(event);
       this.switchToSelected();

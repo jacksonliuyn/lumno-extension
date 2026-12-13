@@ -27,7 +27,7 @@ import {
   recordTabSwitcherShortcutDebug
 } from './shortcut-release';
 import { ensureTabSwitcherStateLoaded, getSwitcherThumbnailStateForPayload, recentTabTracker, recordRecentSwitcherTab, shouldTrackSwitcherTab } from './state-store';
-import { TAB_SWITCHER_LIMIT, getErrorMessage } from './types';
+import { getErrorMessage } from './types';
 import type { SwitchResult, SwitcherTab } from './types';
 import { loadFaviconEnhancedFetchEnabled, loadFaviconRequestBlacklistItems } from '../favicon/request-policy';
 import * as TabFocus from '../recent-tabs/focus';
@@ -71,7 +71,7 @@ function getRecentTabsForSwitcher(
     }))
     .filter(shouldTrackSwitcherTab);
   return recentTabTracker
-    .getRecentTabs(normalizedTabs, { limit: TAB_SWITCHER_LIMIT })
+    .getRecentTabs(normalizedTabs)
     .map((tab) => normalizeSwitcherTabForPayload(tab, currentTabId))
     .filter((item): item is TabSwitcherItem => item !== null);
 }

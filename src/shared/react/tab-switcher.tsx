@@ -1,5 +1,6 @@
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
+import { TAB_SWITCHER_COLUMNS, TAB_SWITCHER_LIMIT } from '../../domain/tab-switcher-grid';
 import { queryHtmlTags } from '../dom-lookup';
 import { normalizeOptions } from './tab-switcher-options';
 import type { NormalizedOptions, TabSwitcherTab, TabSwitcherViewOptions } from './tab-switcher-options';
@@ -247,7 +248,7 @@ function TabSwitcherView({
       style={{
         colorScheme: theme || undefined,
         '--x-tab-count': String(
-          Math.max(1, Math.min(5, tabs.length))
+          Math.max(1, Math.min(TAB_SWITCHER_COLUMNS, tabs.length))
         )
       }}
     >
@@ -317,7 +318,7 @@ class ReactTabSwitcherView implements TabSwitcherViewController {
     this.root = createRoot(this.mount);
     this.tabs = (Array.isArray(rawOptions.tabs) ? rawOptions.tabs : [])
       .filter((tab) => tab && Number.isInteger(tab.id))
-      .slice(0, 5)
+      .slice(0, TAB_SWITCHER_LIMIT)
       .map((tab) => ({ ...tab }));
     this.selectedIndex = Number(rawOptions.selectedIndex) || 0;
     this.render();

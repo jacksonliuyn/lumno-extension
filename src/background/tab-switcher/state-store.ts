@@ -1,11 +1,12 @@
 // The recent-tab stack and its thumbnails: kept in the worker, restored on
 // wake and saved after a short debounce.
 import { getTabSwitcherHeadSignature, getThumbnailPersistSignature, readTabSwitcherThumbnailStatus } from '../../domain/tab-switcher-model';
+import { TAB_SWITCHER_LIMIT } from '../../domain/tab-switcher-grid';
 import { tabSwitcherThumbnail, tabSwitcherThumbnails } from '../../domain/settings/features';
 import { getResolvedTabUrl, isBrowserInternalUrl } from '../browser-urls-service';
 import { warnBackgroundFailure, workerSettings } from '../worker-context';
 import { isFirefoxPrivilegedPageUrl } from './appearance';
-import { TAB_SWITCHER_LIMIT, isRecord } from './types';
+import { isRecord } from './types';
 import type { SwitcherTab } from './types';
 import * as RecentTabTracker from '../recent-tabs/tracker';
 import type { ThumbnailState, TrackerState } from '../recent-tabs/types';
@@ -30,8 +31,6 @@ function shouldTrackSwitcherTab(tab: SwitcherTab | null | undefined): boolean {
   }
 }
 
-const TAB_SWITCHER_THUMBNAIL_LIMIT = 12;
-
 const TAB_SWITCHER_THUMBNAIL_TTL_MS = 1000 * 60 * 60 * 2;
 
 const TAB_SWITCHER_THUMBNAIL_PERSIST_DEBOUNCE_MS = 350;
@@ -51,7 +50,7 @@ let tabSwitcherStateDirtyBeforeLoad = false;
 
 const recentTabTracker = RecentTabTracker.createRecentTabTracker({
   limit: TAB_SWITCHER_LIMIT,
-  thumbnailLimit: TAB_SWITCHER_THUMBNAIL_LIMIT,
+  thumbnailLimit: TAB_SWITCHER_LIMIT,
   thumbnailTtlMs: TAB_SWITCHER_THUMBNAIL_TTL_MS,
   shouldIncludeTab: shouldTrackSwitcherTab
 });

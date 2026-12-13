@@ -117,13 +117,20 @@ function applyViewportPlacement(panel: HTMLElement, win: Window): void {
   panel.style.setProperty('--x-tab-switcher-center-top', `${Math.round(centerTop)}px`);
 }
 
-// Keeps the panel's size at any page or pinch zoom.
+// Compensate for zoom, but keep the whole grid inside the visible viewport.
 function applyZoomCompensation(panel: HTMLElement, tabZoomFactor: unknown, win: Window): void {
   const combinedScale = Number(tabZoomFactor) * getVisualViewportScale(win);
   const baseVisibleScale = Number.isFinite(combinedScale) && combinedScale > 0 && combinedScale !== 1
     ? Math.max(0.35, Math.min(4, 1 / combinedScale))
     : 1;
-  const visibleScale = Math.max(0.35, Math.min(4, baseVisibleScale * getViewportComfortScale(win)));
+  const preferredScale = Math.max(0.35, Math.min(4, baseVisibleScale * getViewportComfortScale(win)));
+  const { width, height } = readViewport(win);
+  // offsetWidth and offsetHeight exclude the transform from the previous placement.
+  const visibleScale = Math.min(
+    preferredScale,
+    Math.max(1, width - 12) / Math.max(1, panel.offsetWidth),
+    Math.max(1, height - 12) / Math.max(1, panel.offsetHeight)
+  );
   panel.style.setProperty('--x-tab-switcher-visible-scale', String(Math.round(visibleScale * 1000) / 1000));
 }
 

@@ -11,6 +11,7 @@ import {
   elementCenter,
   focusTab,
   getText,
+  readNumbers,
   strings,
   type ElementReader,
   type Session
@@ -30,6 +31,26 @@ async function shiftClickLink(page: Session): Promise<void> {
 }
 
 describe('features on web pages', () => {
+  flow('the tab switcher fits four rows of five cards in a short window', async ({ browser, fixtures }) => {
+    const page = await browser.openPage(fixtures.url('/page.html'));
+    await browser.cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 1200, height: 450, deviceScaleFactor: 1, mobile: false
+    }, page.sessionId);
+    const url = fixtures.url('/fixture.html');
+    await browser.worker.evaluate(`Promise.all(Array.from({ length: 21 }, (_, i) =>
+      chrome.tabs.create({ active: false, url: ${JSON.stringify(url)} + '?tab=' + i }))).then(() => true)`);
+    await focusTab(browser, page);
+    await dispatchCommand(browser, 'show-tab-switcher');
+    const boxes = await page.waitForShadow(TAB_SWITCHER_HOST_ID, '.x-tab-switcher-card', function () {
+      const { top, bottom, left, right } = this.getBoundingClientRect();
+      return { top, bottom, left, right };
+    }, (cards) => cards.length === 20);
+    const cards = boxes.map(readNumbers);
+    expect(new Set(cards.map((card) => card.left)).size).toBe(5);
+    expect(new Set(cards.map((card) => card.top)).size).toBe(4);
+    expect(cards.every((card) => card.top >= 0 && card.bottom <= 450 && card.left >= 0 && card.right <= 1200)).toBe(true);
+  });
+
   flow('the tab switcher lists the open tabs and switches to the previously used one on Enter', async ({ browser, fixtures }) => {
     const first = await browser.openPage(fixtures.url('/fixture.html'));
     const second = await browser.openPage(fixtures.url('/page.html'));

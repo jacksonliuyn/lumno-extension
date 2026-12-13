@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { bootTabSwitcherPage, settle, switcherTabs, THEME_KEY, type TabSwitcherPage } from './boot';
 import { required } from '../../fakes/dom';
+import { createLayout } from '../../fakes/layout';
 
 // Where the tab switcher sits on the page, the theme it takes, its cards and
 // the stylesheet it brings into its shadow root.
@@ -31,6 +32,20 @@ const themeOf = (page: TabSwitcherPage) => page.panel()?.getAttribute('data-them
 const scaleOf = (page: TabSwitcherPage) => Number(page.panel()?.style.getPropertyValue('--x-tab-switcher-visible-scale'));
 
 describe('Tab switcher placement', () => {
+  it('fits four rows in a short viewport and restores their size when it grows', async () => {
+    const page = await bootTabSwitcherPage({ viewport: { width: 1200, height: 720 } });
+    openDefault(page, { tabs: switcherTabs(20) });
+    const panel = required(page.panel(), 'the switcher panel');
+    createLayout().measure(panel, { offsetWidth: 1056, offsetHeight: 660 });
+    page.visualViewport.height = 450;
+    page.visualViewport.dispatchEvent(new Event('resize'));
+    expect(scaleOf(page) * 660).toBeLessThanOrEqual(450);
+    expect(scaleOf(page)).toBeGreaterThan(0.6);
+    page.visualViewport.height = 720;
+    page.visualViewport.dispatchEvent(new Event('resize'));
+    expect(scaleOf(page)).toBe(1.045);
+  });
+
   it('joins the top layer as a manual popover on the root element', async () => {
     const page = await bootTabSwitcherPage();
     const promoted: Element[] = [];
@@ -234,7 +249,7 @@ describe('Tab switcher stylesheet', () => {
       .toBe('calc(var(--x-tab-switcher-radius-card) - var(--x-tab-switcher-padding-card) - var(--x-tab-switcher-border-card))');
   });
 
-  it('lays the cards out in one row of fixed-width tracks with a reserved border', async () => {
+  it('lays the cards out in up to five fixed-width columns with a reserved border', async () => {
     const styles = await openStyles();
     expect(get(styles.rule('.x-tab-switcher-list'), 'grid-template-columns'))
       .toBe('repeat(var(--x-tab-count, 5), var(--x-tab-switcher-card-width))');

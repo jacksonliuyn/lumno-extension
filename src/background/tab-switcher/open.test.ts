@@ -115,6 +115,18 @@ async function bootSwitcher(options: SwitcherOptions = {}) {
 }
 
 describe('the tab switcher command', () => {
+  it('sends only the twenty most recent tabs in visit order', async () => {
+    const tabs = Array.from({ length: 22 }, (_, index) => ({
+      id: index + 1, windowId: 1, index, active: index === 0, url: `https://tab${index + 1}.example/`
+    }));
+    const session = await bootSwitcher({ tabs });
+    await session.visit(tabs.map((tab) => tab.id));
+    session.press();
+    await vi.waitFor(() => expect(session.sent('openTabSwitcherFromCommand')).toHaveLength(1));
+    const context = contextOf(session.sent('openTabSwitcherFromCommand')[0].message);
+    expect(tabsOf(context).map((tab) => tab.id)).toEqual(tabs.slice(-20).reverse().map((tab) => tab.id));
+  });
+
   it('opens the recent tabs on the active page through its runtime, armed to commit on release', async () => {
     const session = await bootSwitcher({ shortcut: 'Ctrl+Shift+Y', zoom: 1.5 });
     await session.visit([12, 13, 11]);

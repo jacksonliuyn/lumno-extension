@@ -89,10 +89,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 
 const TAB_SWITCHER_HOST_ID = '_x_extension_tab_switcher_host_2026_unique_';
 
-// How many recent tabs the switcher lists.
-const TAB_SWITCHER_LIMIT = 5;
-
-export { TAB_SWITCHER_HOST_ID, TAB_SWITCHER_LIMIT, getErrorMessage, isRecord };
+export { TAB_SWITCHER_HOST_ID, getErrorMessage, isRecord };
 export type {
   CaptureRequest,
   CaptureResult,

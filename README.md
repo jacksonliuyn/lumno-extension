@@ -71,7 +71,7 @@ Combine 2–10 built-in or custom search sources into one scope and run the same
 
 ### Recent tab switcher
 
-Press `Alt+Q` to open a keyboard tab switcher and jump between recently used tabs, similar to `Alt+Tab` for your browser.
+Press `Alt+Q` to see up to 20 recently used tabs in four rows of five. Use `Tab` or `Shift+Tab` to cycle through them, or the up and down arrows to move between rows.
 
 ### AI actions for selected text
 
